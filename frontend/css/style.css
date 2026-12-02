@@ -1,0 +1,337 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --navy-bg: #1e4b6d;
+    --cream-panel: #f7ead7;
+    --card-orange: #f5c377;
+    --input-amber: #f3bb67;
+    --text-dark: #1f1b16;
+    --brand-gold: #e7b568;
+    --btn-red: #b23a35;
+    --btn-red-hover: #972e2a;
+    --btn-blue: #1e4b6d;
+    --btn-blue-hover: #163954;
+}
+
+html,
+body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--navy-bg);
+    color: var(--text-dark);
+}
+
+.app-frame {
+    background-color: var(--navy-bg);
+    width: 100%;
+    min-height: 100vh;
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 16px;
+}
+
+.brand-title {
+    color: var(--brand-gold);
+    font-size: 1.55rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.search-wrapper {
+    flex: 1;
+    max-width: 530px;
+}
+
+.search-wrapper input {
+    width: 100%;
+    background-color: var(--input-amber);
+    border: none;
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 1rem;
+    color: var(--text-dark);
+    outline: none;
+}
+
+.search-wrapper input::placeholder {
+    color: var(--text-dark);
+    opacity: 0.85;
+}
+
+
+.dashboard {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 16px;
+    align-items: stretch;
+}
+
+.suites-container {
+    background-color: var(--cream-panel);
+    border-radius: 10px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 12px;
+}
+
+.suite-card {
+    background-color: var(--card-orange);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+
+.suite-card h3 {
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.reservations-label {
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+}
+
+.reservation-list {
+    list-style: none;
+    padding-left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.reservation-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    gap: 6px;
+}
+
+.reservation-text {
+    line-height: 1.25;
+}
+
+.edit-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dark);
+    border-radius: 4px;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.edit-btn:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+    transform: scale(1.1);
+}
+
+.empty-note {
+    font-size: 0.85rem;
+    opacity: 0.7;
+    padding-left: 10px;
+    font-style: italic;
+}
+
+.reservation-panel {
+    background-color: var(--cream-panel);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.reservation-panel h2 {
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin-bottom: 16px;
+}
+
+#reservationForm {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.form-row {
+    margin-bottom: 14px;
+}
+
+.inline-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.inline-row label {
+    font-size: 0.95rem;
+    min-width: 58px;
+}
+
+.stacked-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stacked-row label {
+    font-size: 0.95rem;
+}
+
+#reservationForm input[type="text"],
+#reservationForm select {
+    background-color: var(--input-amber);
+    border: none;
+    border-radius: 8px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    outline: none;
+}
+
+.inline-row input[type="text"] {
+    width: 145px;
+}
+
+.select-wrapper {
+    position: relative;
+    width: 110px;
+    margin-right: auto;
+}
+
+.select-wrapper.short-select {
+    width: 72px;
+}
+
+.select-wrapper select {
+    width: 100%;
+    appearance: none;
+    cursor: pointer;
+    padding-right: 24px;
+}
+
+.select-wrapper::after {
+    content: "v";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-52%) scaleX(1.2);
+    font-size: 0.72rem;
+    font-weight: 700;
+    pointer-events: none;
+    color: var(--text-dark);
+}
+
+.stacked-row input[type="text"] {
+    width: 165px;
+}
+
+.stacked-row input::placeholder {
+    color: rgba(31, 27, 22, 0.5);
+    font-size: 0.82rem;
+}
+
+.status-message {
+    font-size: 0.82rem;
+    min-height: 34px;
+    margin-top: 4px;
+    margin-bottom: 8px;
+    line-height: 1.3;
+}
+
+.status-message.error {
+    color: #a62621;
+    font-weight: 500;
+}
+
+.status-message.success {
+    color: #1b6535;
+    font-weight: 500;
+}
+
+.button-group {
+    margin-top: auto;
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    flex: 1;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.btn-clear {
+    background-color: var(--btn-red);
+    color: #ffffff;
+}
+
+.btn-clear:hover {
+    background-color: var(--btn-red-hover);
+}
+
+.btn-reserve {
+    background-color: var(--btn-blue);
+    color: #111111;
+    font-weight: 600;
+}
+
+.btn-reserve:hover {
+    background-color: var(--btn-blue-hover);
+    color: #ffffff;
+}
+
+@media (max-width: 860px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .suites-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 540px) {
+    .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .suites-container {
+        grid-template-columns: 1fr;
+    }
+}

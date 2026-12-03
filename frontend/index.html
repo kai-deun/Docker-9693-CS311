@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dispatch Hotels</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="app-frame">
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <h1 class="brand-title">Dispatch Hotels</h1>
+        <div class="search-wrapper">
+            <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search"
+                    aria-label="Search by suite, name, or date"
+            />
+        </div>
+    </header>
+
+
+    <main class="dashboard">
+        <section class="suites-container" id="suitesContainer" aria-label="Suites List"></section>
+
+        <aside class="reservation-panel">
+            <h2 id="formTitle">Reservations</h2>
+
+            <form id="reservationForm" novalidate>
+                <input type="hidden" id="editingId" value="" />
+                <input type="hidden" id="originalSuiteId" value="" />
+
+                <div class="form-row inline-row">
+                    <label for="guestName">Name</label>
+                    <input type="text" id="guestName" required />
+                </div>
+
+                <div class="form-row inline-row">
+                    <label for="suiteSelect">Suite</label>
+                    <div class="select-wrapper">
+                        <select id="suiteSelect" required>
+                            <option value="1">Suite 1</option>
+                            <option value="2">Suite 2</option>
+                            <option value="3">Suite 3</option>
+                            <option value="4">Suite 4</option>
+                            <option value="5">Suite 5</option>
+                            <option value="6">Suite 6</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row inline-row">
+                    <label for="guestCount">Guests</label>
+                    <div class="select-wrapper short-select">
+                        <select id="guestCount" required>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row stacked-row">
+                    <label for="startDate">Start</label>
+                    <input
+                            type="text"
+                            id="startDate"
+                            placeholder="MM-DD-YYYY"
+                            maxlength="10"
+                            required
+                    />
+                </div>
+
+                <div class="form-row stacked-row">
+                    <label for="endDate">End</label>
+                    <input
+                            type="text"
+                            id="endDate"
+                            placeholder="MM-DD-YYYY"
+                            maxlength="10"
+                            required
+                    />
+                </div>
+
+                <p id="statusMessage" class="status-message" role="alert"></p>
+
+                <div class="button-group">
+                    <button type="button" id="deleteBtn" class="btn btn-clear">Delete</button>
+                    <button type="submit" id="reserveBtn" class="btn btn-reserve">Reserve</button>
+                </div>
+
+            </form>
+        </aside>
+    </main>
+</div>
+
+<script src="js/script.js"></script>
+</body>
+</html>

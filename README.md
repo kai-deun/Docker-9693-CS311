@@ -40,7 +40,7 @@ The Gateway (`http://localhost:8080`) turns REST calls into gRPC calls defined i
 
 | Method | Path | Body | Success |
 | --- | --- | --- | --- |
-| `POST` | `/reservations` | `{"name", "date"}` | `201` with the reservation |
+| `POST` | `/reservations` | `{"name":"Ana","date":"12/24/2099"}` (`MM/DD/YYYY`) | `201` with the reservation |
 | `GET` | `/reservations/{id}` | | `200` with the reservation |
 | `PUT` | `/reservations/{id}` | `{"name", "date"}` | `200` with the reservation |
 | `DELETE` | `/reservations/{id}` | | `204` |

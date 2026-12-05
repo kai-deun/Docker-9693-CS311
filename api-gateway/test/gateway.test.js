@@ -66,10 +66,30 @@ const send = async (method, url, body) => {
   return { status: res.status, headers: res.headers, body: text && JSON.parse(text) };
 };
 
+const today = new Date();
+const todayDate = [
+  String(today.getUTCMonth() + 1).padStart(2, '0'),
+  String(today.getUTCDate()).padStart(2, '0'),
+  today.getUTCFullYear(),
+].join('/');
+
 test('POST /reservations creates a reservation', async () => {
-  const res = await send('POST', '/reservations', { name: 'Ana', date: '2026-12-24' });
+  const res = await send('POST', '/reservations', { name: 'Ana', date: todayDate });
   assert.equal(res.status, 201);
-  assert.deepEqual(res.body, { id: 'r1', name: 'Ana', date: '2026-12-24' });
+  assert.deepEqual(res.body, { id: 'r1', name: 'Ana', date: todayDate });
+});
+
+test('POST /reservations requires a name and a valid, non-past MM/DD/YYYY date', async () => {
+  for (const body of [
+    { name: ' ', date: todayDate },
+    { name: 'Ana', date: '2026-12-24' },
+    { name: 'Ana', date: '02/30/2026' },
+    { name: 'Ana', date: '01/01/2000' },
+  ]) {
+    const res = await send('POST', '/reservations', body);
+    assert.equal(res.status, 400);
+    assert.equal(typeof res.body.error, 'string');
+  }
 });
 
 test('GET /reservations/:id reads a reservation', async () => {

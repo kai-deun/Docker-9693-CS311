@@ -28,7 +28,8 @@ services:
 
   create-reservation:
     build:
-      context: ./services/create-reservation
+      context: .
+      dockerfile: services/create-reservation/Dockerfile
     environment:
       DATABASE_URL: postgres://create_user:create_dev_password@create-db:5432/create_reservations
       GRPC_PORT: "50051"

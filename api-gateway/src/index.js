@@ -64,6 +64,32 @@ async function readJson(req) {
   return body;
 }
 
+function validateCreateReservation(body) {
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  if (!name) throw httpError(400, 'name is required.');
+
+  const date = body.date;
+  const match = typeof date === 'string' && date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) throw httpError(400, 'date must use MM/DD/YYYY format.');
+
+  const month = Number(match[1]);
+  const day = Number(match[2]);
+  const year = Number(match[3]);
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) {
+    throw httpError(400, 'date must be a valid calendar date in MM/DD/YYYY format.');
+  }
+
+  const dateKey = year * 10_000 + month * 100 + day;
+  const today = new Date();
+  const todayKey =
+    today.getUTCFullYear() * 10_000 + (today.getUTCMonth() + 1) * 100 + today.getUTCDate();
+  if (dateKey < todayKey) throw httpError(400, 'date cannot be in the past.');
+
+  return { name, date };
+}
+
 async function route(req) {
   const match = new URL(req.url, 'http://gateway').pathname.match(/^\/reservations(?:\/([^/]+))?\/?$/);
   if (!match) throw httpError(404, 'Not found.');
@@ -76,7 +102,8 @@ async function route(req) {
   }
 
   if (!id && req.method === 'POST') {
-    return [201, await call(services.create, 'CreateReservation', await readJson(req))];
+    const request = validateCreateReservation(await readJson(req));
+    return [201, await call(services.create, 'CreateReservation', request)];
   }
   if (id && req.method === 'GET') {
     return [200, await call(services.read, 'ReadReservation', { reservation_id: id })];

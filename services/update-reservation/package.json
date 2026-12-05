@@ -2,5 +2,15 @@
   "name": "update-reservation-service",
   "version": "0.1.0",
   "private": true,
-  "description": "Node.js gRPC service for updating reservations"
+  "description": "Node.js gRPC service for updating reservations",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "pg": "^8.13.1"
+  }
 }

@@ -15,20 +15,28 @@ const reservation = grpc.loadPackageDefinition(
 
 // One fake backend serves all four services, so the gateway's routing and error mapping run end to end.
 const fakeBackend = new grpc.Server();
+let createCalls = 0;
 const notFound = { code: grpc.status.NOT_FOUND, details: 'Reservation was not found.' };
 fakeBackend.addService(reservation.CreateReservationService.service, {
-  CreateReservation: ({ request }, done) => done(null, { id: 'r1', ...request }),
+  CreateReservation: ({ request }, done) => {
+    createCalls++;
+    done(null, { id: 'r1', ...request });
+  },
 });
 fakeBackend.addService(reservation.ReadReservationService.service, {
+  SyncReservation: ({ request }, done) => done(null, request),
+  DeleteSync: (_call, done) => done(null, { deleted: true }),
   ReadReservation: ({ request }, done) =>
     request.reservation_id === 'boom'
       ? done({ code: grpc.status.INTERNAL, details: 'secret database detail' })
-      : done(null, { id: request.reservation_id, name: 'Ana', date: '2026-12-24' }),
+      : done(null, { id: request.reservation_id, name: 'Ana', date: '12/24/2026', suite_id: 1, end_date: '12/24/2026', guests: 1 }),
+  ListReservations: (_call, done) => done(null, { reservations: [{ id: '1', name: 'Ana', date: '12/24/2026', suite_id: 1, end_date: '12/24/2026', guests: 1 }] }),
 });
 fakeBackend.addService(reservation.UpdateReservationService.service, {
   UpdateReservation: ({ request }, done) => done(null, request),
 });
 fakeBackend.addService(reservation.DeleteReservationService.service, {
+  RegisterReservation: ({ request }, done) => done(null, request),
   DeleteReservation: ({ request }, done) =>
     request.reservation_id === 'missing' ? done(notFound) : done(null, { deleted: true }),
 });
@@ -76,7 +84,7 @@ const todayDate = [
 test('POST /reservations creates a reservation', async () => {
   const res = await send('POST', '/reservations', { name: 'Ana', date: todayDate });
   assert.equal(res.status, 201);
-  assert.deepEqual(res.body, { id: 'r1', name: 'Ana', date: todayDate });
+  assert.deepEqual(res.body, { id: 'r1', name: 'Ana', date: todayDate, suite_id: 1, end_date: todayDate, guests: 1 });
 });
 
 test('POST /reservations requires a name and a valid, non-past MM/DD/YYYY date', async () => {
@@ -99,9 +107,9 @@ test('GET /reservations/:id reads a reservation', async () => {
 });
 
 test('PUT /reservations/:id uses the ID from the path, not the body', async () => {
-  const res = await send('PUT', '/reservations/abc', { id: 'other', name: 'Ben', date: '2027-01-01' });
+  const res = await send('PUT', '/reservations/abc', { id: 'other', name: 'Ben', date: '01/01/2099' });
   assert.equal(res.status, 200);
-  assert.deepEqual(res.body, { id: 'abc', name: 'Ben', date: '2027-01-01' });
+  assert.deepEqual(res.body, { id: 'abc', name: 'Ben', date: '01/01/2099', suite_id: 1, end_date: '01/01/2099', guests: 1 });
 });
 
 test('DELETE /reservations/:id returns 204, or 404 when the service says not found', async () => {
@@ -124,7 +132,12 @@ test('bad requests are rejected before reaching a service', async () => {
   assert.equal((await send('GET', '/reservations/%E0')).status, 400);
   assert.equal((await send('GET', '/nope')).status, 404);
   assert.equal((await send('PATCH', '/reservations/abc')).status, 405);
-  assert.equal((await send('GET', '/reservations')).status, 405);
+});
+
+test('GET /reservations lists reservations', async () => {
+  const res = await send('GET', '/reservations');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, [{ id: '1', name: 'Ana', date: '12/24/2026', suite_id: 1, end_date: '12/24/2026', guests: 1 }]);
 });
 
 test('CORS preflight is answered for the frontend', async () => {
@@ -132,4 +145,27 @@ test('CORS preflight is answered for the frontend', async () => {
   assert.equal(res.status, 204);
   assert.equal(res.headers.get('access-control-allow-origin'), '*');
   assert.match(res.headers.get('access-control-allow-methods'), /DELETE/);
+});
+
+test('PUT rejects invalid dates before updating', async () => {
+  for (const date of ['garbage', '02/30/2099', '2099-01-01', '01/01/2000', '']) {
+    assert.equal((await send('PUT', '/reservations/abc', { name: 'Ben', date })).status, 400);
+  }
+  assert.equal((await send('PUT', '/reservations/abc', {
+    name: 'Ben', date: '01/01/2099', end_date: 'garbage'
+  })).status, 400);
+});
+
+test('POST rejects invalid end dates before calling create', async () => {
+  const before = createCalls;
+  for (const end_date of ['garbage', '02/30/2099', '2099-01-01', '01/01/2000', '', null]) {
+    const res = await send('POST', '/reservations', { name: 'Ana', date: '01/01/2099', end_date });
+    assert.equal(res.status, 400);
+  }
+  assert.equal(createCalls, before);
+  const res = await send('POST', '/reservations', {
+    name: 'Ana', date: '01/01/2099', end_date: '01/02/2099'
+  });
+  assert.equal(res.status, 201);
+  assert.equal(res.body.end_date, '01/02/2099');
 });

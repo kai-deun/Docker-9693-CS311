@@ -7,6 +7,9 @@ message Reservation {
   string id = 1;
   string name = 2;
   string date = 3;
+  int32 suite_id = 4;
+  string end_date = 5;
+  int32 guests = 6;
 }
 
 service CreateReservationService {
@@ -20,10 +23,27 @@ message CreateReservationRequest {
 
 service ReadReservationService {
   rpc ReadReservation(ReadReservationRequest) returns (Reservation);
+  rpc ListReservations(ListReservationsRequest) returns (ListReservationsResponse);
+  rpc SyncReservation(Reservation) returns (Reservation);
+  rpc DeleteSync(DeleteSyncRequest) returns (DeleteSyncResponse);
+}
+
+message DeleteSyncRequest {
+  string reservation_id = 1;
+}
+
+message DeleteSyncResponse {
+  bool deleted = 1;
 }
 
 message ReadReservationRequest {
   string reservation_id = 1;
+}
+
+message ListReservationsRequest {}
+
+message ListReservationsResponse {
+  repeated Reservation reservations = 1;
 }
 
 service UpdateReservationService {

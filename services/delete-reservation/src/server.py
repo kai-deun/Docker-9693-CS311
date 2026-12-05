@@ -29,6 +29,25 @@ class DeleteReservationService(delete_reservation_pb2_grpc.DeleteReservationServ
 
         return delete_reservation_pb2.DeleteReservationResponse(deleted=True)
 
+    def RegisterReservation(self, request, context):
+        res_id = (request.id or "").strip()
+        if not res_id:
+            context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Reservation id is required.")
+        try:
+            with psycopg.connect(self.database_url) as connection:
+                connection.execute(
+                    """
+                    INSERT INTO reservations (id, name, date)
+                    VALUES (%s, %s, %s)
+                    ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, date = EXCLUDED.date
+                    """,
+                    (res_id, request.name or "", request.date or ""),
+                )
+            return delete_reservation_pb2.RegisterReservationResponse(registered=True)
+        except psycopg.Error:
+            logging.exception("Database error while registering a reservation.")
+            context.abort(grpc.StatusCode.INTERNAL, "Database error while registering the reservation.")
+
 
 def serve() -> None:
     database_url = os.environ["DATABASE_URL"]
@@ -36,6 +55,8 @@ def serve() -> None:
     schema = Path(__file__).resolve().parents[1] / "schema.sql"
     with psycopg.connect(database_url) as connection:
         connection.execute(schema.read_text(encoding="utf-8"))
+        connection.execute("ALTER TABLE reservations ADD COLUMN IF NOT EXISTS name TEXT NOT NULL DEFAULT ''")
+        connection.execute("ALTER TABLE reservations ADD COLUMN IF NOT EXISTS date TEXT NOT NULL DEFAULT ''")
 
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
     delete_reservation_pb2_grpc.add_DeleteReservationServiceServicer_to_server(

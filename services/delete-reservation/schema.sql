@@ -1,3 +1,5 @@
 CREATE TABLE IF NOT EXISTS reservations (
-    id TEXT PRIMARY KEY
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    date TEXT NOT NULL DEFAULT ''
 );

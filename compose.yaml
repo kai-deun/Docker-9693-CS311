@@ -55,7 +55,8 @@ services:
 
   read-reservation:
     build:
-      context: ./services/read-reservation
+      context: .
+      dockerfile: services/read-reservation/Dockerfile
     environment:
       DATABASE_URL: postgres://read_user:read_dev_password@read-db:5432/read_reservations
       GRPC_PORT: "50051"
@@ -81,7 +82,8 @@ services:
 
   update-reservation:
     build:
-      context: ./services/update-reservation
+      context: .
+      dockerfile: services/update-reservation/Dockerfile
     environment:
       DATABASE_URL: postgres://update_user:update_dev_password@update-db:5432/update_reservations
       GRPC_PORT: "50051"

@@ -5,172 +5,227 @@
 }
 
 :root {
-    --navy-bg: #1e4b6d;
-    --cream-panel: #f7ead7;
-    --card-orange: #f5c377;
-    --input-amber: #f3bb67;
-    --text-dark: #1f1b16;
-    --brand-gold: #e7b568;
-    --btn-red: #b23a35;
-    --btn-red-hover: #972e2a;
-    --btn-blue: #1e4b6d;
-    --btn-blue-hover: #163954;
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-subtle: #f4f4f5;
+    --border: #e4e4e7;
+    --text: #18181b;
+    --text-muted: #71717a;
+    --accent: #18181b;
+    --accent-hover: #27272a;
+    --accent-contrast: #ffffff;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --success: #16a34a;
+    --error: #dc2626;
+    --radius: 10px;
+    --radius-sm: 6px;
+}
+
+[data-theme="dark"] {
+    --bg: #09090b;
+    --surface: #121215;
+    --surface-subtle: #1c1c21;
+    --border: #27272a;
+    --text: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --accent: #f4f4f5;
+    --accent-hover: #e4e4e7;
+    --accent-contrast: #09090b;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --success: #22c55e;
+    --error: #ef4444;
 }
 
 html,
 body {
     height: 100%;
     width: 100%;
-    margin: 0;
-    padding: 0;
 }
 
 body {
-    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: var(--navy-bg);
-    color: var(--text-dark);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .app-frame {
-    background-color: var(--navy-bg);
     width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
     min-height: 100vh;
-    padding: 18px 20px 20px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
+    gap: 20px;
 }
 
 /* Header */
 .top-bar {
     display: flex;
     align-items: center;
-    gap: 24px;
-    margin-bottom: 16px;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
 }
 
 .brand-title {
-    color: var(--brand-gold);
-    font-size: 1.55rem;
-    font-weight: 500;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     white-space: nowrap;
 }
 
 .search-wrapper {
     flex: 1;
-    max-width: 530px;
+    max-width: 400px;
 }
 
 .search-wrapper input {
     width: 100%;
-    background-color: var(--input-amber);
-    border: none;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 7px 16px;
-    font-size: 1rem;
-    color: var(--text-dark);
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    color: var(--text);
     outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.search-wrapper input:focus {
+    border-color: var(--text);
 }
 
 .search-wrapper input::placeholder {
-    color: var(--text-dark);
-    opacity: 0.85;
+    color: var(--text-muted);
 }
 
+.theme-toggle {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
 
+.theme-toggle:hover {
+    background-color: var(--surface-subtle);
+}
+
+/* Dashboard */
 .dashboard {
     flex: 1;
     display: grid;
-    grid-template-columns: 1fr 270px;
-    gap: 16px;
-    align-items: stretch;
+    grid-template-columns: 1fr 310px;
+    gap: 20px;
+    align-items: start;
 }
 
 .suites-container {
-    background-color: var(--cream-panel);
-    border-radius: 10px;
-    padding: 14px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
 }
 
 .suite-card {
-    background-color: var(--card-orange);
-    padding: 14px 16px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
     display: flex;
     flex-direction: column;
 }
 
-
 .suite-card h3 {
-    font-size: 1.15rem;
-    font-weight: 500;
-    margin-bottom: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 4px;
 }
 
 .reservations-label {
-    font-size: 0.9rem;
-    margin-bottom: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin: 6px 0 10px;
 }
 
 .reservation-list {
     list-style: none;
-    padding-left: 10px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
 }
 
 .reservation-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.9rem;
-    gap: 6px;
+    gap: 8px;
+    font-size: 0.86rem;
+    padding: 8px 10px;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
 }
 
 .reservation-text {
-    line-height: 1.25;
+    line-height: 1.35;
 }
 
 .edit-btn {
-    background: none;
-    border: none;
+    background: transparent;
+    border: 1px solid transparent;
     cursor: pointer;
-    padding: 2px;
+    padding: 4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-dark);
+    color: var(--text-muted);
     border-radius: 4px;
-    transition: transform 0.15s ease, background-color 0.15s ease;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .edit-btn:hover {
-    background-color: rgba(0, 0, 0, 0.08);
-    transform: scale(1.1);
+    color: var(--text);
+    background-color: var(--border);
 }
 
 .empty-note {
     font-size: 0.85rem;
-    opacity: 0.7;
-    padding-left: 10px;
-    font-style: italic;
+    color: var(--text-muted);
+    padding: 6px 0;
 }
 
+/* Reservation Panel */
 .reservation-panel {
-    background-color: var(--cream-panel);
-    border-radius: 10px;
-    padding: 14px 16px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
     display: flex;
     flex-direction: column;
+    position: sticky;
+    top: 20px;
 }
 
 .reservation-panel h2 {
-    font-size: 1.15rem;
-    font-weight: 500;
+    font-size: 1.05rem;
+    font-weight: 600;
     margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
 }
 
 #reservationForm {
@@ -191,8 +246,10 @@ body {
 }
 
 .inline-row label {
-    font-size: 0.95rem;
-    min-width: 58px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    min-width: 60px;
 }
 
 .stacked-row {
@@ -202,136 +259,105 @@ body {
 }
 
 .stacked-row label {
-    font-size: 0.95rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-muted);
 }
 
 #reservationForm input[type="text"],
 #reservationForm select {
-    background-color: var(--input-amber);
-    border: none;
-    border-radius: 8px;
-    height: 28px;
-    padding: 0 10px;
+    width: 100%;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
     font-size: 0.9rem;
-    color: var(--text-dark);
+    color: var(--text);
     outline: none;
+    transition: border-color 0.15s ease;
 }
 
-.inline-row input[type="text"] {
-    width: 145px;
+#reservationForm input[type="text"]:focus,
+#reservationForm select:focus {
+    border-color: var(--text);
 }
 
 .select-wrapper {
-    position: relative;
-    width: 110px;
-    margin-right: auto;
+    flex: 1;
 }
 
-.select-wrapper.short-select {
-    width: 72px;
-}
-
-.select-wrapper select {
-    width: 100%;
-    appearance: none;
-    cursor: pointer;
-    padding-right: 24px;
-}
-
-.select-wrapper::after {
-    content: "v";
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-52%) scaleX(1.2);
-    font-size: 0.72rem;
-    font-weight: 700;
-    pointer-events: none;
-    color: var(--text-dark);
-}
-
-.stacked-row input[type="text"] {
-    width: 165px;
-}
-
-.stacked-row input::placeholder {
-    color: rgba(31, 27, 22, 0.5);
-    font-size: 0.82rem;
+.short-select {
+    max-width: 100px;
 }
 
 .status-message {
-    font-size: 0.82rem;
-    min-height: 34px;
-    margin-top: 4px;
-    margin-bottom: 8px;
-    line-height: 1.3;
-}
-
-.status-message.error {
-    color: #a62621;
-    font-weight: 500;
+    min-height: 20px;
+    font-size: 0.84rem;
+    margin: 4px 0 12px;
 }
 
 .status-message.success {
-    color: #1b6535;
-    font-weight: 500;
+    color: var(--success);
+}
+
+.status-message.error {
+    color: var(--error);
 }
 
 .button-group {
-    margin-top: auto;
     display: flex;
-    gap: 10px;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
 }
 
 .btn {
     flex: 1;
-    border: none;
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 0.95rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 0.88rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s ease;
-}
-
-.btn-clear {
-    background-color: var(--btn-red);
-    color: #ffffff;
-}
-
-.btn-clear:hover {
-    background-color: var(--btn-red-hover);
+    transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .btn-reserve {
-    background-color: var(--btn-blue);
-    color: #111111;
-    font-weight: 600;
+    background-color: var(--accent);
+    color: var(--accent-contrast);
 }
 
 .btn-reserve:hover {
-    background-color: var(--btn-blue-hover);
-    color: #ffffff;
+    background-color: var(--accent-hover);
 }
 
-@media (max-width: 860px) {
+.btn-clear {
+    background-color: transparent;
+    color: var(--danger);
+    border-color: var(--border);
+}
+
+.btn-clear:hover {
+    background-color: var(--surface-subtle);
+    border-color: var(--danger);
+}
+
+#cancelEditBtn {
+    background-color: var(--surface-subtle);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+#cancelEditBtn:hover {
+    background-color: var(--border);
+}
+
+@media (max-width: 900px) {
     .dashboard {
         grid-template-columns: 1fr;
     }
 
-    .suites-container {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 540px) {
-    .top-bar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-    }
-
-    .suites-container {
-        grid-template-columns: 1fr;
+    .reservation-panel {
+        position: static;
     }
 }

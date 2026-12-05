@@ -1,51 +1,41 @@
-const suitesData = [
+const API_BASE_URL = "http://localhost:8080/reservations";
+
+const FALLBACK_SUITES = [
     {
         id: 1,
         name: "Suite 1",
-        reservations: [
-            { id: "r1", guestName: "Alice", guests: 2, start: "12-15-2026", end: "12-16-2026" },
-            { id: "r2", guestName: "Bob", guests: 1, start: "12-18-2026", end: "12-21-2026" }
-        ]
+        reservations: []
     },
     {
         id: 2,
         name: "Suite 2",
-        reservations: [
-            { id: "r3", guestName: "Clara", guests: 2, start: "12-16-2026", end: "12-21-2026" }
-        ]
+        reservations: []
     },
     {
         id: 3,
         name: "Suite 3",
-        reservations: [
-            { id: "r4", guestName: "David", guests: 2, start: "12-18-2026", end: "12-21-2026" },
-            { id: "r5", guestName: "Elena", guests: 1, start: "12-22-2026", end: "12-23-2026" },
-            { id: "r6", guestName: "Frank", guests: 2, start: "12-25-2026", end: "12-30-2026" }
-        ]
+        reservations: []
     },
     {
         id: 4,
         name: "Suite 4",
-        reservations: [
-            { id: "r7", guestName: "Grace", guests: 1, start: "12-12-2026", end: "12-16-2026" }
-        ]
+        reservations: []
     },
     {
         id: 5,
         name: "Suite 5",
-        reservations: [
-            { id: "r8", guestName: "Henry", guests: 2, start: "12-15-2026", end: "12-18-2026" },
-            { id: "r9", guestName: "Ivy", guests: 1, start: "12-21-2026", end: "12-21-2026" }
-        ]
+        reservations: []
     },
     {
         id: 6,
         name: "Suite 6",
-        reservations: [
-            { id: "r10", guestName: "Jack", guests: 2, start: "12-11-2026", end: "12-14-2026" }
-        ]
+        reservations: []
     }
 ];
+
+const suitesData = (window.HOTEL_DATASETS && window.HOTEL_DATASETS.suites)
+    ? JSON.parse(JSON.stringify(window.HOTEL_DATASETS.suites))
+    : JSON.parse(JSON.stringify(FALLBACK_SUITES));
 
 const MONTHS = [
     "January", "February", "March", "April", "May", "June",
@@ -65,7 +55,47 @@ const startDateInput = document.getElementById("startDate");
 const endDateInput = document.getElementById("endDate");
 const statusMessage = document.getElementById("statusMessage");
 const deleteBtn = document.getElementById("deleteBtn");
+const cancelEditBtn = document.getElementById("cancelEditBtn");
 const reserveBtn = document.getElementById("reserveBtn");
+const themeToggle = document.getElementById("themeToggle");
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (themeToggle) {
+        themeToggle.textContent = theme === "dark" ? "Light" : "Dark";
+    }
+}
+
+(function initTheme() {
+    const saved = localStorage.getItem("theme");
+    const preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    applyTheme(saved || preferred);
+    if (themeToggle) {
+        themeToggle.addEventListener("click", function () {
+            const current = document.documentElement.getAttribute("data-theme") || "light";
+            const next = current === "dark" ? "light" : "dark";
+            localStorage.setItem("theme", next);
+            applyTheme(next);
+        });
+    }
+})();
+
+async function syncReservationWithApi(method, id, payload) {
+    const url = id ? API_BASE_URL + "/" + encodeURIComponent(id) : API_BASE_URL;
+    try {
+        const res = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: payload ? JSON.stringify(payload) : undefined
+        });
+        const data = res.status === 204 ? null : await res.json().catch(function () { return null; });
+        return { ok: res.ok, data: data, offline: false };
+    } catch (err) {
+        return { ok: false, data: null, offline: true };
+    }
+}
 
 function parseStrictDate(dateStr) {
     const parts = dateStr.trim().split("-");
@@ -193,6 +223,7 @@ function loadReservationForEdit(suiteId, reservation) {
 
     formTitle.textContent = "Edit Reservation";
     reserveBtn.textContent = "Update";
+    if (cancelEditBtn) cancelEditBtn.hidden = false;
     setStatus("Editing " + reservation.guestName + "'s booking.", "success");
 }
 
@@ -202,6 +233,7 @@ function resetForm(clearMessage) {
     originalSuiteIdInput.value = "";
     formTitle.textContent = "Reservations";
     reserveBtn.textContent = "Reserve";
+    if (cancelEditBtn) cancelEditBtn.hidden = true;
 
     if (clearMessage) {
         setStatus("", "");
@@ -290,7 +322,7 @@ function renderSuites(filterQuery) {
 
 
 
-reservationForm.addEventListener("submit", function (event) {
+reservationForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const guestName = guestNameInput.value.trim();
@@ -339,53 +371,18 @@ reservationForm.addEventListener("submit", function (event) {
         return s.id === targetSuiteId;
     });
 
-    if (editingId) {
-        if (originalSuiteId && originalSuiteId !== targetSuiteId) {
-            const oldSuite = suitesData.find(function (s) {
-                return s.id === originalSuiteId;
-            });
-            if (oldSuite) {
-                oldSuite.reservations = oldSuite.reservations.filter(function (r) {
-                    return r.id !== editingId;
-                });
-            }
-            targetSuite.reservations.push({
-                id: editingId,
-                guestName: guestName,
-                guests: guests,
-                start: startStr,
-                end: endStr
-            });
-        } else {
-            const existing = targetSuite.reservations.find(function (r) {
-                return r.id === editingId;
-            });
-            if (existing) {
-                existing.guestName = guestName;
-                existing.guests = guests;
-                existing.start = startStr;
-                existing.end = endStr;
-            }
-        }
-        targetSuite.reservations.sort(function (a, b) {
-            return parseStrictDate(a.start) - parseStrictDate(b.start);
-        });
-        resetForm(false);
-        setStatus("Reservation updated successfully.", "success");
-    } else {
-        targetSuite.reservations.push({
-            id: "r_" + Date.now(),
-            guestName: guestName,
-            guests: guests,
-            start: startStr,
-            end: endStr
-        });
-        targetSuite.reservations.sort(function (a, b) {
-            return parseStrictDate(a.start) - parseStrictDate(b.start);
-        });
-        resetForm(false);
-        setStatus("Reserved Suite " + targetSuiteId + " for " + guestName + ".", "success");
+    const apiResult = await syncReservationWithApi(editingId ? "PUT" : "POST", editingId || null, {
+        name: guestName, date: startStr.replace(/-/g, "/"), suite_id: targetSuiteId,
+        end_date: endStr.replace(/-/g, "/"), guests: guests
+    });
+    if (!apiResult.ok) {
+        setStatus(apiResult.offline ? "API offline: reservation was not saved." :
+            (apiResult.data && apiResult.data.error) || "Reservation was not saved.", "error");
+        return;
     }
+    resetForm(false);
+    await loadReservationsFromApi();
+    setStatus(editingId ? "Reservation updated successfully." : "Reservation created successfully.", "success");
     renderSuites(searchInput.value);
 });
 searchInput.addEventListener("input", function (e) {
@@ -393,7 +390,12 @@ searchInput.addEventListener("input", function (e) {
 });
 startDateInput.addEventListener("input", validateDateOrderOnInput);
 endDateInput.addEventListener("input", validateDateOrderOnInput);
-deleteBtn.addEventListener("click", function () {
+if (cancelEditBtn) {
+    cancelEditBtn.addEventListener("click", function () {
+        resetForm(true);
+    });
+}
+deleteBtn.addEventListener("click", async function () {
     const editingId = editingIdInput.value;
     const originalSuiteId = Number(originalSuiteIdInput.value);
     if (!editingId) {
@@ -401,16 +403,37 @@ deleteBtn.addEventListener("click", function () {
         setStatus("Select a reservation using the pencil icon to delete it.", "error");
         return;
     }
-    const suite = suitesData.find(function (s) {
-        return s.id === originalSuiteId;
-    });
-    if (suite) {
-        suite.reservations = suite.reservations.filter(function (res) {
-            return res.id !== editingId;
-        });
+    const apiResult = await syncReservationWithApi("DELETE", editingId);
+    if (!apiResult.ok) {
+        setStatus("API request failed: reservation was not deleted.", "error");
+        return;
     }
     resetForm(false);
+    await loadReservationsFromApi();
     setStatus("Reservation deleted successfully.", "success");
-    renderSuites(searchInput.value);
 });
+async function loadReservationsFromApi() {
+    try {
+        const res = await fetch(API_BASE_URL);
+        if (!res.ok) throw new Error("API load failed");
+        const rows = await res.json();
+        if (!Array.isArray(rows)) throw new Error("Invalid API response");
+        suitesData.forEach(function (suite) { suite.reservations = []; });
+        const normalize = function (value) {
+            return /^\d{4}-\d{2}-\d{2}$/.test(value)
+                ? value.slice(5, 7) + "-" + value.slice(8, 10) + "-" + value.slice(0, 4)
+                : String(value || "").replace(/\//g, "-");
+        };
+        rows.forEach(function (item) {
+            const suite = suitesData.find(function (s) { return s.id === item.suite_id; }) || suitesData[0];
+            suite.reservations.push({ id: item.id, guestName: item.name, guests: item.guests || 1,
+                start: normalize(item.date), end: normalize(item.end_date || item.date) });
+        });
+        renderSuites(searchInput.value);
+    } catch (err) {
+        setStatus("API Gateway unavailable — reservations could not be loaded.", "error");
+    }
+}
+
 renderSuites("");
+loadReservationsFromApi();

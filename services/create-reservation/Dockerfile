@@ -1,4 +1,4 @@
-FROM rocker/r-ver:4.4.2
+FROM rocker/r-ver:4.2.3
 
 WORKDIR /app
 
@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/*
 
 RUN R -q -e "install.packages(c('DBI', 'RPostgres', 'remotes'), repos='https://cloud.r-project.org'); remotes::install_github('nfultz/grpc', upgrade='never')"
+RUN R -q -e "stopifnot(requireNamespace('grpc', quietly = TRUE))"
 
 COPY proto/reservation.proto ./proto/reservation.proto
 COPY services/create-reservation/src/main.R ./main.R

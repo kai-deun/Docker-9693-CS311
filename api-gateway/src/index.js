@@ -101,18 +101,42 @@ async function route(req) {
     throw httpError(400, 'Reservation ID is not valid URL encoding.');
   }
 
+  if (!id && req.method === 'GET') {
+    const result = await call(services.read, 'ListReservations', {});
+    return [200, result.reservations || []];
+  }
   if (!id && req.method === 'POST') {
-    const request = validateCreateReservation(await readJson(req));
-    return [201, await call(services.create, 'CreateReservation', request)];
+    const body = await readJson(req);
+    const request = validateCreateReservation(body);
+    if (body.end_date !== undefined) {
+      validateCreateReservation({ name: request.name, date: body.end_date });
+    }
+    const created = { ...await call(services.create, 'CreateReservation', request), suite_id: body.suite_id || 1, end_date: body.end_date || request.date, guests: body.guests || 1 };
+    await Promise.all([
+      call(services.read, 'SyncReservation', created).catch((err) => console.error('Read sync failed:', err.message)),
+      call(services.delete, 'RegisterReservation', created).catch((err) => console.error('Delete register failed:', err.message)),
+    ]);
+    return [201, created];
   }
   if (id && req.method === 'GET') {
     return [200, await call(services.read, 'ReadReservation', { reservation_id: id })];
   }
   if (id && req.method === 'PUT') {
-    return [200, await call(services.update, 'UpdateReservation', { ...(await readJson(req)), id })];
+    const body = await readJson(req);
+    const request = validateCreateReservation(body);
+    if (body.end_date !== undefined) {
+      validateCreateReservation({ name: request.name, date: body.end_date });
+    }
+    const updated = { ...await call(services.update, 'UpdateReservation', { ...body, ...request, id }), suite_id: body.suite_id || 1, end_date: body.end_date || body.date, guests: body.guests || 1 };
+    await Promise.all([
+      call(services.read, 'SyncReservation', updated).catch((err) => console.error('Read sync failed:', err.message)),
+      call(services.delete, 'RegisterReservation', updated).catch((err) => console.error('Delete sync failed:', err.message)),
+    ]);
+    return [200, updated];
   }
   if (id && req.method === 'DELETE') {
     await call(services.delete, 'DeleteReservation', { reservation_id: id });
+    await call(services.read, 'DeleteSync', { reservation_id: id }).catch((err) => console.error('Read delete sync failed:', err.message));
     return [204];
   }
   throw httpError(405, 'Method not allowed.');
